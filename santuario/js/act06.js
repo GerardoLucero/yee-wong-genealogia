@@ -13,13 +13,18 @@ window.Santuario.register(6, function (ctx) {
       var txt = sp.textContent;
       var zh = sp.getAttribute('data-lang') === 'zh';
       var parts = zh ? txt.split('') : txt.split(/\s+/).filter(Boolean);
-      sp.setAttribute('aria-label', txt);
+      /* el lector de pantalla lee el texto completo; las palabras animadas quedan ocultas para el */
       sp.textContent = '';
+      var sr = document.createElement('span');
+      sr.className = 'sr-only'; sr.textContent = txt;
+      var vis = document.createElement('span');
+      vis.setAttribute('aria-hidden', 'true');
+      sp.appendChild(sr); sp.appendChild(vis);
       parts.forEach(function (p, i) {
         var w = document.createElement('span');
-        w.className = 'a6-w'; w.setAttribute('aria-hidden', 'true'); w.textContent = p;
-        sp.appendChild(w);
-        if (!zh && i < parts.length - 1) sp.appendChild(document.createTextNode(' '));
+        w.className = 'a6-w'; w.textContent = p;
+        vis.appendChild(w);
+        if (!zh && i < parts.length - 1) vis.appendChild(document.createTextNode(' '));
         out.push(w);
       });
     });

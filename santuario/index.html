@@ -245,7 +245,7 @@ html[lang="zh"] [data-lang="zh"], html[lang="zh-Hans"] [data-lang="zh"] { displa
 html[lang="zh"] body, html[lang="zh-Hans"] body { font-family: var(--font-cjk); }
 
 /* Tipografia */
-h1, h2, h3 { font-weight: 500; line-height: var(--lh-tight); letter-spacing: 0.01em; }
+h1, h2, h3, h4 { font-weight: 500; line-height: var(--lh-tight); letter-spacing: 0.01em; }
 h1 { font-size: var(--fs-2xl); }
 h2 { font-size: var(--fs-xl); }
 h3 { font-size: var(--fs-lg); }
@@ -648,7 +648,8 @@ html[data-lang="zh"] [data-lang]:not([data-lang="zh"]) {
   z-index: 110;
 }
 .sn-notice__close {
-  min-height: 32px;
+  min-height: 44px;
+  min-width: 44px;
   padding: 0 12px;
   border: 1px solid var(--gold, #c9a45c);
   background: transparent;
@@ -662,12 +663,17 @@ html[data-lang="zh"] [data-lang]:not([data-lang="zh"]) {
 /* Movil */
 @media (max-width: 480px) {
   .sn-tools { top: 14px; right: 12px; gap: 6px; }
-  .sn-lang button, .sn-audio { padding: 0 10px; font-size: 16px; min-height: 44px; }
-  .sn-audio [data-lang] { display: none !important; } /* solo el icono en movil */
+  .sn-lang button, .sn-audio { padding: 0 10px; font-size: 16px; min-height: 44px; min-width: 44px; justify-content: center; }
+  /* solo el icono en movil; el texto del idioma activo queda para el lector de pantalla */
+  .sn-audio { position: relative; }
+  .sn-audio [data-lang] { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   .sn-acts { right: 0; }
-  .sn-acts__dot { min-width: 36px; min-height: 36px; }
+  .sn-acts__dot { min-width: 44px; min-height: 36px; }
   .sn-acts__num { width: 30px; height: 30px; font-size: 16px; }
   .sn-acts__title { display: none; }
+}
+@media (max-width: 480px) and (min-height: 600px) {
+  .sn-acts__dot { min-height: 44px; } /* objetivo tactil de 44 px cuando cabe en alto */
 }
 
 /* Efectos globales (el motor no los crea con reduced-motion) */
@@ -934,9 +940,9 @@ html[data-lang="zh"] .sn-cine__title { font-family: var(--font-cjk, serif); }
 .src-row { margin: 0; font-size: var(--fs-base); line-height: 1.45; }
 .src-row b { display: block; font-weight: 600; color: var(--gold); letter-spacing: .06em; text-transform: uppercase; font-size: 1rem; }
 .sources-end { text-align: center; margin: var(--sp-6) 0 0; }
-.sources-top { color: var(--gold-bright); font-size: var(--fs-base); }
+.sources-top { color: var(--gold-bright); font-size: var(--fs-base); display: inline-block; padding: 12px 8px; margin: -12px -8px; } /* area tactil de 44 px sin mover el diseno */
 .sources-top:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 3px; }
-.minute-more { display: block; margin-top: var(--sp-3); color: var(--gold-bright); font-size: var(--fs-base); }
+.minute-more { display: block; margin-top: calc(var(--sp-3) - 6px); margin-bottom: -6px; padding: 6px 0; color: var(--gold-bright); font-size: var(--fs-base); } /* area tactil de 44 px sin mover el diseno */
 @media (max-width: 819px) { .sources { padding-right: 52px; } }
 </style>
 <style data-src="css/act01.css">
@@ -1975,7 +1981,7 @@ html[data-lang="zh"] .sn-cine__title { font-family: var(--font-cjk, serif); }
   .doc-seal, .minute-seal, .a5t-seal, .a3-seal, .a4-stamp { border: 0.5pt solid #000 !important; padding: 0 2mm; font-size: 9pt !important; }
   a { text-decoration: none; }
   .sources a[href^="http"]::after { content: " (" attr(href) ")"; }
-  h1, h2, h3 { break-after: avoid; }
+  h1, h2, h3, h4 { break-after: avoid; }
 }
 </style>
 <noscript><style>.act{overflow:visible!important}.a1-stage{height:auto!important;min-height:100svh;overflow:visible!important;padding:12vh 0 8vh;grid-auto-flow:row;gap:2rem;align-content:center}.a1-hint{display:none}.a2-stage{height:auto!important;min-height:100svh;overflow:visible!important}.a2-copy{position:relative!important}.a2-line{overflow:visible!important}.a2-copy{background:rgba(248,244,230,.92)!important}.a2-name-cap,.a2-village-lead{opacity:1!important}.sn-hint{display:none}</style></noscript>
@@ -2304,7 +2310,8 @@ html[data-lang="zh"] .sn-cine__title { font-family: var(--font-cjk, serif); }
   </div>
 </section>
 
-<section class="act a2" id="acto2" data-act="2" data-title-es="La aldea" data-title-en="The village" data-title-zh="村" aria-label="La aldea">
+<section class="act a2" id="acto2" data-act="2" data-title-es="La aldea" data-title-en="The village" data-title-zh="村" aria-labelledby="a2-h">
+  <h2 class="sr-only" id="a2-h"><span data-lang="es">La aldea</span><span data-lang="en">The village</span><span data-lang="zh">村</span></h2>
   <div class="a2-stage">
     <div class="a2-sky" aria-hidden="true"></div>
     <div class="a2-sun" aria-hidden="true"></div>
@@ -2862,91 +2869,91 @@ html[data-lang="zh"] .sn-cine__title { font-family: var(--font-cjk, serif); }
       <h3 class="a6-block-title" data-a6-block><span data-lang="es">Lo que sabemos</span><span data-lang="en">What we know</span><span data-lang="zh">我们所知</span></h3>
       <article class="a6-case a6-case--confirmed" id="a6-c-matrimonio" data-a6-case>
         <div class="a6-paper">
-          <h3 class="a6-case-title"><span data-lang="es">El matrimonio</span><span data-lang="en">The marriage</span><span data-lang="zh">婚礼</span></h3>
+          <h4 class="a6-case-title"><span data-lang="es">El matrimonio</span><span data-lang="en">The marriage</span><span data-lang="zh">婚礼</span></h4>
           <p class="a6-human"><span data-lang="es">El 30 de noviembre de 1921, en Mulegé, Miguel se casó con Catalina Molina González.</span><span data-lang="en">On 30 November 1921, in Mulegé, Miguel married Catalina Molina González.</span><span data-lang="zh">1921年11月30日,在穆莱赫,米格尔与卡塔琳娜·莫利纳·冈萨雷斯成婚。</span></p>
           <div class="a6-stamp a6-stamp--confirmed" data-a6-stamp role="img" aria-label="CONFIRMADO"></div>
         </div>
       </article>
       <article class="a6-case a6-case--confirmed" id="a6-c-censo" data-a6-case>
         <div class="a6-paper">
-          <h3 class="a6-case-title"><span data-lang="es">El censo</span><span data-lang="en">The census</span><span data-lang="zh">人口普查</span></h3>
+          <h4 class="a6-case-title"><span data-lang="es">El censo</span><span data-lang="en">The census</span><span data-lang="zh">人口普查</span></h4>
           <p class="a6-human"><span data-lang="es">El censo de 1930 anotó su nombre en la calle Zaragoza, en Mulegé.</span><span data-lang="en">The 1930 census recorded his name on Zaragoza street, in Mulegé.</span><span data-lang="zh">1930年的人口普查,在穆莱赫萨拉戈萨街上记下了他的名字。</span></p>
           <div class="a6-stamp a6-stamp--confirmed" data-a6-stamp role="img" aria-label="CONFIRMADO"></div>
         </div>
       </article>
       <article class="a6-case a6-case--confirmed" id="a6-c-apellido" data-a6-case>
         <div class="a6-paper">
-          <h3 class="a6-case-title"><span data-lang="es">El apellido</span><span data-lang="en">The surname</span><span data-lang="zh">姓氏</span></h3>
+          <h4 class="a6-case-title"><span data-lang="es">El apellido</span><span data-lang="en">The surname</span><span data-lang="zh">姓氏</span></h4>
           <p class="a6-human"><span data-lang="es">余, Yee en toisanés. La familia viene de Taishan, en Guangdong.</span><span data-lang="en">余, Yee in Toisanese. The family comes from Taishan, in Guangdong.</span><span data-lang="zh">余,台山话读作 Yee。这一家来自广东台山。</span></p>
           <div class="a6-stamp a6-stamp--confirmed" data-a6-stamp role="img" aria-label="CONFIRMADO"></div>
         </div>
       </article>
       <article class="a6-case a6-case--confirmed" id="a6-c-yujing" data-a6-case>
         <div class="a6-paper">
-          <h3 class="a6-case-title"><span data-lang="es">余靖</span><span data-lang="en">余靖</span><span data-lang="zh">余靖</span></h3>
+          <h4 class="a6-case-title"><span data-lang="es">余靖</span><span data-lang="en">余靖</span><span data-lang="zh">余靖</span></h4>
           <p class="a6-human"><span data-lang="es">余靖 (1000–1064) fue un alto funcionario de la dinastía Song. Un museo de Taishan lo señala como el origen del clan 余 en Guangdong.</span><span data-lang="en">余靖 (1000–1064) was a senior official of the Song dynasty. A museum in Taishan points to him as the origin of the 余 clan in Guangdong.</span><span data-lang="zh">余靖(1000–1064)是宋代的高官。台山的一座博物馆指他为广东余氏的源头。</span></p>
           <div class="a6-stamp a6-stamp--confirmed" data-a6-stamp role="img" aria-label="CONFIRMADO"></div>
         </div>
       </article>
       <article class="a6-case a6-case--confirmed" id="a6-c-distrito" data-a6-case>
         <div class="a6-paper">
-          <h3 class="a6-case-title"><span data-lang="es">El distrito</span><span data-lang="en">The district</span><span data-lang="zh">乡镇</span></h3>
+          <h4 class="a6-case-title"><span data-lang="es">El distrito</span><span data-lang="en">The district</span><span data-lang="zh">乡镇</span></h4>
           <p class="a6-human"><span data-lang="es">Longyang (龙洋), dentro de Taishan, es la zona de la que salió la familia.</span><span data-lang="en">Longyang (龙洋), inside Taishan, is the area the family came from.</span><span data-lang="zh">台山境内的龙洋,是这一家出发的地方。</span></p>
           <div class="a6-stamp a6-stamp--confirmed" data-a6-stamp role="img" aria-label="CONFIRMADO"></div>
         </div>
       </article>
       <article class="a6-case a6-case--confirmed" id="a6-c-salon" data-a6-case>
         <div class="a6-paper">
-          <h3 class="a6-case-title"><span data-lang="es">El salón ancestral</span><span data-lang="en">The ancestral hall</span><span data-lang="zh">宗祠</span></h3>
+          <h4 class="a6-case-title"><span data-lang="es">El salón ancestral</span><span data-lang="en">The ancestral hall</span><span data-lang="zh">宗祠</span></h4>
           <p class="a6-human"><span data-lang="es">El salón 风采堂, en Dihai, honra a 余靖. Sobre una de sus puertas dice: "funcionario ilustre de cien generaciones".</span><span data-lang="en">The hall 风采堂, in Dihai, honors 余靖. Over one of its doors it reads: "illustrious official of a hundred generations".</span><span data-lang="zh">位于 Dihai 的风采堂,供奉余靖。其中一扇门上写着:“百代名臣”。</span></p>
           <div class="a6-stamp a6-stamp--confirmed" data-a6-stamp role="img" aria-label="CONFIRMADO"></div>
         </div>
       </article>
       <article class="a6-case a6-case--confirmed" id="a6-c-poema" data-a6-case>
         <div class="a6-paper">
-          <h3 class="a6-case-title"><span data-lang="es">El poema de generaciones</span><span data-lang="en">The generation poem</span><span data-lang="zh">字辈诗</span></h3>
+          <h4 class="a6-case-title"><span data-lang="es">El poema de generaciones</span><span data-lang="en">The generation poem</span><span data-lang="zh">字辈诗</span></h4>
           <p class="a6-human"><span data-lang="es">En el poema generacional de la rama 余 consultada, 礼 corresponde a la generación 34.</span><span data-lang="en">In the generation poem of the 余 branch consulted, 礼 marks generation 34.</span><span data-lang="zh">在所查阅的余氏字辈诗中,礼字对应第三十四代。</span></p>
           <div class="a6-stamp a6-stamp--confirmed" data-a6-stamp role="img" aria-label="CONFIRMADO"></div>
         </div>
       </article>
       <article class="a6-case a6-case--confirmed" id="a6-c-zupu" data-a6-case>
         <div class="a6-paper">
-          <h3 class="a6-case-title"><span data-lang="es">Los libros del clan</span><span data-lang="en">The clan books</span><span data-lang="zh">族谱</span></h3>
+          <h4 class="a6-case-title"><span data-lang="es">Los libros del clan</span><span data-lang="en">The clan books</span><span data-lang="zh">族谱</span></h4>
           <p class="a6-human"><span data-lang="es">Los zupu son patrilineales: las mujeres no aparecen por diseño del libro.</span><span data-lang="en">The zupu follow the male line: women do not appear, by the book's design.</span><span data-lang="zh">族谱依男系而修:女子不入谱,这是谱书的体例。</span></p>
           <div class="a6-stamp a6-stamp--confirmed" data-a6-stamp role="img" aria-label="CONFIRMADO"></div>
         </div>
       </article>
       <article class="a6-case a6-case--confirmed" id="a6-c-altar" data-a6-case>
         <div class="a6-paper">
-          <h3 class="a6-case-title"><span data-lang="es">La placa</span><span data-lang="en">The plaque</span><span data-lang="zh">牌匾</span></h3>
+          <h4 class="a6-case-title"><span data-lang="es">La placa</span><span data-lang="en">The plaque</span><span data-lang="zh">牌匾</span></h4>
           <p class="a6-human"><span data-lang="es">En Taishan, una placa de donantes lleva escrito 朝陽村.</span><span data-lang="en">In Taishan, a donor plaque reads 朝陽村.</span><span data-lang="zh">在台山，一块捐款牌上写着朝陽村。</span></p>
           <div class="a6-stamp a6-stamp--confirmed" data-a6-stamp role="img" aria-label="CONFIRMADO"></div>
         </div>
       </article>
       <article class="a6-case a6-case--confirmed" id="a6-c-manuel" data-a6-case>
         <div class="a6-paper">
-          <h3 class="a6-case-title"><span data-lang="es">Manuel Yee Pang</span><span data-lang="en">Manuel Yee Pang</span><span data-lang="zh">曼努埃尔·余邦</span></h3>
+          <h4 class="a6-case-title"><span data-lang="es">Manuel Yee Pang</span><span data-lang="en">Manuel Yee Pang</span><span data-lang="zh">曼努埃尔·余邦</span></h4>
           <p class="a6-human"><span data-lang="es">Nació el 19 de noviembre de 1893 en Taishan y se naturalizó mexicano en 1936.</span><span data-lang="en">Born on 19 November 1893 in Taishan, he became a Mexican citizen in 1936.</span><span data-lang="zh">1893年11月19日生于台山,1936年入籍墨西哥。</span></p>
           <div class="a6-stamp a6-stamp--confirmed" data-a6-stamp role="img" aria-label="CONFIRMADO"></div>
         </div>
       </article>
       <article class="a6-case a6-case--confirmed" id="a6-c-centro" data-a6-case>
         <div class="a6-paper">
-          <h3 class="a6-case-title"><span data-lang="es">Hacia el centro del país</span><span data-lang="en">Toward the center of the country</span><span data-lang="zh">往国之中部</span></h3>
+          <h4 class="a6-case-title"><span data-lang="es">Hacia el centro del país</span><span data-lang="en">Toward the center of the country</span><span data-lang="zh">往国之中部</span></h4>
           <p class="a6-human"><span data-lang="es">Arturo murió en 1942 en Fresnillo. En 1932, él y Federico se registraron en Tampico y Ciudad Madero.</span><span data-lang="en">Arturo died in 1942 in Fresnillo. In 1932, he and Federico registered in Tampico and Ciudad Madero.</span><span data-lang="zh">Arturo 1942年在弗雷斯尼略去世。1932年,他与 Federico 在坦皮科和马德罗城登记。</span></p>
           <div class="a6-stamp a6-stamp--confirmed" data-a6-stamp role="img" aria-label="CONFIRMADO"></div>
         </div>
       </article>
       <article class="a6-case a6-case--confirmed" id="a6-c-muerte" data-a6-case>
         <div class="a6-paper">
-          <h3 class="a6-case-title"><span data-lang="es">La muerte</span><span data-lang="en">His passing</span><span data-lang="zh">离世</span></h3>
+          <h4 class="a6-case-title"><span data-lang="es">La muerte</span><span data-lang="en">His passing</span><span data-lang="zh">离世</span></h4>
           <p class="a6-human"><span data-lang="es">Miguel murió el 4 de mayo de 1977, en San Juan de los Planes, Baja California Sur.</span><span data-lang="en">Miguel died on 4 May 1977, in San Juan de los Planes, Baja California Sur.</span><span data-lang="zh">米格尔于1977年5月4日,在南下加利福尼亚州的圣胡安德洛斯普拉内斯去世。</span></p>
           <div class="a6-stamp a6-stamp--confirmed" data-a6-stamp role="img" aria-label="CONFIRMADO"></div>
         </div>
       </article>
       <article class="a6-case a6-case--confirmed" id="a6-c-lapaz" data-a6-case>
         <div class="a6-paper">
-          <h3 class="a6-case-title"><span data-lang="es">La Paz</span><span data-lang="en">La Paz</span><span data-lang="zh">拉巴斯</span></h3>
+          <h4 class="a6-case-title"><span data-lang="es">La Paz</span><span data-lang="en">La Paz</span><span data-lang="zh">拉巴斯</span></h4>
           <p class="a6-human"><span data-lang="es">Más tarde llegó a La Paz, donde vivió. El año de su llegada no se conoce.</span><span data-lang="en">Later he came to La Paz, where he lived. The year he arrived is not known.</span><span data-lang="zh">后来他来到拉巴斯，并在那里生活。到达的年份尚不清楚。</span></p>
           <div class="a6-stamp a6-stamp--confirmed" data-a6-stamp role="img" aria-label="CONFIRMADO"></div>
         </div>
@@ -2954,98 +2961,98 @@ html[data-lang="zh"] .sn-cine__title { font-family: var(--font-cjk, serif); }
       <h3 class="a6-block-title a6-block-title--b" data-a6-block><span data-lang="es">Lo que falta</span><span data-lang="en">What is missing</span><span data-lang="zh">我们所缺</span></h3>
       <article class="a6-case a6-case--pending" id="a6-c-anio" data-a6-case>
         <div class="a6-paper">
-          <h3 class="a6-case-title"><span data-lang="es">El año de nacimiento</span><span data-lang="en">The year of birth</span><span data-lang="zh">出生年份</span></h3>
+          <h4 class="a6-case-title"><span data-lang="es">El año de nacimiento</span><span data-lang="en">The year of birth</span><span data-lang="zh">出生年份</span></h4>
           <p class="a6-human"><span data-lang="es">Nació entre 1882 y 1892. El año exacto sigue sin saberse. Una nota familiar dice 1883, sin documento.</span><span data-lang="en">He was born between 1882 and 1892. The exact year is still unknown. A family note says 1883, with no document.</span><span data-lang="zh">他生于1882至1892年之间。确切年份至今不详。一份家里的笔记写着1883年，但没有文件佐证。</span></p>
           <div class="a6-stamp a6-stamp--pending" data-a6-stamp role="img" aria-label="POR CONFIRMAR"></div>
         </div>
       </article>
       <article class="a6-case a6-case--pending" id="a6-c-aldea" data-a6-case>
         <div class="a6-paper">
-          <h3 class="a6-case-title"><span data-lang="es">La aldea</span><span data-lang="en">The village</span><span data-lang="zh">村子</span></h3>
+          <h4 class="a6-case-title"><span data-lang="es">La aldea</span><span data-lang="en">The village</span><span data-lang="zh">村子</span></h4>
           <p class="a6-human"><span data-lang="es">Dos nombres esperan en el camino: 礼边村 (Libian) y 朝陽村 (Zhaoyang).</span><span data-lang="en">Two names wait along the road: 礼边村 (Libian) and 朝陽村 (Zhaoyang).</span><span data-lang="zh">路上有两个名字在等:礼边村(Libian)和朝陽村(Zhaoyang)。</span></p>
           <div class="a6-stamp a6-stamp--pending" data-a6-stamp role="img" aria-label="POR CONFIRMAR"></div>
         </div>
       </article>
       <article class="a6-case a6-case--pending" id="a6-c-llegada" data-a6-case>
         <div class="a6-paper">
-          <h3 class="a6-case-title"><span data-lang="es">La llegada</span><span data-lang="en">The arrival</span><span data-lang="zh">抵达</span></h3>
+          <h4 class="a6-case-title"><span data-lang="es">La llegada</span><span data-lang="en">The arrival</span><span data-lang="zh">抵达</span></h4>
           <p class="a6-human"><span data-lang="es">La familia cuenta que Miguel llegó a Baja California Sur en 1904.</span><span data-lang="en">The family says Miguel reached Baja California Sur in 1904.</span><span data-lang="zh">家里人说,米格尔1904年到了南下加利福尼亚。</span></p>
           <div class="a6-stamp a6-stamp--pending" data-a6-stamp role="img" aria-label="POR CONFIRMAR"></div>
         </div>
       </article>
       <article class="a6-case a6-case--pending" id="a6-c-barco" data-a6-case>
         <div class="a6-paper">
-          <h3 class="a6-case-title"><span data-lang="es">El barco</span><span data-lang="en">The ship</span><span data-lang="zh">那艘船</span></h3>
+          <h4 class="a6-case-title"><span data-lang="es">El barco</span><span data-lang="en">The ship</span><span data-lang="zh">那艘船</span></h4>
           <p class="a6-human"><span data-lang="es">Un manifiesto de 1909 menciona a un "Man Yee Wong", de 27 años. Otro candidato, Yee Foo Wong, fue descartado. ¿Era él?</span><span data-lang="en">A 1909 manifest mentions a "Man Yee Wong", age 27. Another candidate, Yee Foo Wong, was ruled out. Was it he?</span><span data-lang="zh">1909年的一份名单提到一位二十七岁的 "Man Yee Wong"。另一候选人 Yee Foo Wong 已被排除。是他吗?</span></p>
           <div class="a6-stamp a6-stamp--pending" data-a6-stamp role="img" aria-label="POR CONFIRMAR"></div>
         </div>
       </article>
       <article class="a6-case a6-case--pending" id="a6-c-tarjeta" data-a6-case>
         <div class="a6-paper">
-          <h3 class="a6-case-title"><span data-lang="es">La tarjeta de 1932</span><span data-lang="en">The 1932 card</span><span data-lang="zh">1932年的卡片</span></h3>
+          <h4 class="a6-case-title"><span data-lang="es">La tarjeta de 1932</span><span data-lang="en">The 1932 card</span><span data-lang="zh">1932年的卡片</span></h4>
           <p class="a6-human"><span data-lang="es">En febrero de 1932 un Arturo Yee, de 42 años, cocinero, nacido en Sunning (Taishan), llegó a Los Ángeles en tránsito desde Hong Kong.</span><span data-lang="en">In February 1932 an Arturo Yee, age 42, a cook, born in Sunning (Taishan), arrived in Los Angeles in transit from Hong Kong.</span><span data-lang="zh">1932年2月,一位四十二岁、生于新宁(台山)的厨师 Arturo Yee,从香港途经抵达洛杉矶。</span></p>
           <div class="a6-stamp a6-stamp--pending" data-a6-stamp role="img" aria-label="POR CONFIRMAR"></div>
         </div>
       </article>
       <article class="a6-case a6-case--pending" id="a6-c-parentesco" data-a6-case>
         <div class="a6-paper">
-          <h3 class="a6-case-title"><span data-lang="es">Tío o hermano</span><span data-lang="en">Uncle or brother</span><span data-lang="zh">叔父还是兄弟</span></h3>
+          <h4 class="a6-case-title"><span data-lang="es">Tío o hermano</span><span data-lang="en">Uncle or brother</span><span data-lang="zh">叔父还是兄弟</span></h4>
           <p class="a6-human"><span data-lang="es">Si "Wong" se lee como 和 (generación 33) o como 黄 (apellido materno), cambia el parentesco con Manuel Yee Pang: ¿tío o hermano?</span><span data-lang="en">If "Wong" is read as 和 (generation 33) or as 黄 (maternal surname), the tie to Manuel Yee Pang changes: uncle or brother?</span><span data-lang="zh">"Wong" 若读作和(第三十三代)或黄(母姓),与曼努埃尔·余邦的关系便不同:是叔父,还是兄弟?</span></p>
           <div class="a6-stamp a6-stamp--pending" data-a6-stamp role="img" aria-label="POR CONFIRMAR"></div>
         </div>
       </article>
       <article class="a6-case a6-case--pending" id="a6-c-generaciones" data-a6-case>
         <div class="a6-paper">
-          <h3 class="a6-case-title"><span data-lang="es">Las generaciones</span><span data-lang="en">The generations</span><span data-lang="zh">辈分</span></h3>
+          <h4 class="a6-case-title"><span data-lang="es">Las generaciones</span><span data-lang="en">The generations</span><span data-lang="zh">辈分</span></h4>
           <p class="a6-human"><span data-lang="es">Manuel Yee Pang es de la generación 34, y su padre, 和泳, de la 33. Miguel sería de la 33, la del carácter 和 (Hé). En la 34 conviven tres caracteres, 榮 (Róng), 禮 (Lǐ) y 振 (Zhèn); cuál usó cada rama sigue por confirmar. Si Miguel y Arturo son de la 33, la generación siguiente sería la 34.</span><span data-lang="en">Manuel Yee Pang belongs to generation 34, and his father, 和泳, to the 33rd. Miguel would be 33, the generation of the character 和 (Hé). Generation 34 has three characters, 榮 (Róng), 禮 (Lǐ) and 振 (Zhèn); which one each branch used is still to be confirmed. If Miguel and Arturo are of the 33rd, the next generation would be the 34th.</span><span data-lang="zh">Manuel Yee Pang 是第三十四代，他的父亲和泳是第三十三代。米格尔应属第三十三代，即“和”（Hé）字辈。第三十四代并存三个字：榮（Róng）、禮（Lǐ）、振（Zhèn），各支用哪一个仍待确认。若米格尔与 Arturo 同属第三十三代,下一代便是第三十四代。</span></p>
           <div class="a6-stamp a6-stamp--pending" data-a6-stamp role="img" aria-label="POR CONFIRMAR"></div>
         </div>
       </article>
       <article class="a6-case a6-case--pending" id="a6-c-nombres" data-a6-case>
         <div class="a6-paper">
-          <h3 class="a6-case-title"><span data-lang="es">Nombres escritos a oído</span><span data-lang="en">Names written by ear</span><span data-lang="zh">凭耳音写下的名字</span></h3>
+          <h4 class="a6-case-title"><span data-lang="es">Nombres escritos a oído</span><span data-lang="en">Names written by ear</span><span data-lang="zh">凭耳音写下的名字</span></h4>
           <p class="a6-human"><span data-lang="es">Los funcionarios anotaban lo que oían, y un mismo nombre aparece de varias maneras. Por eso se compara el sonido, no las letras.</span><span data-lang="en">Officials wrote down what they heard, and one name appears in several forms. That is why the sound is compared, not the letters.</span><span data-lang="zh">官员按听到的写下姓名,同一个名字会有多种写法。所以比较的是读音,而不是字母。</span></p>
           <div class="a6-stamp a6-stamp--pending" data-a6-stamp role="img" aria-label="POR CONFIRMAR"></div>
         </div>
       </article>
       <article class="a6-case a6-case--pending" id="a6-c-aldeaarturo" data-a6-case>
         <div class="a6-paper">
-          <h3 class="a6-case-title"><span data-lang="es">La aldea de Arturo</span><span data-lang="en">Arturo's village</span><span data-lang="zh">Arturo 的村子</span></h3>
+          <h4 class="a6-case-title"><span data-lang="es">La aldea de Arturo</span><span data-lang="en">Arturo's village</span><span data-lang="zh">Arturo 的村子</span></h4>
           <p class="a6-human"><span data-lang="es">Escrita a oído, "Fung Ngrog" podría ser 鳳陽 (Fengyang), una de las aldeas del libro de Manuel Yee Pang.</span><span data-lang="en">Written by ear, "Fung Ngrog" could be 鳳陽 (Fengyang), one of the villages in Manuel Yee Pang's book.</span><span data-lang="zh">按听到的音写成的 "Fung Ngrog",也许就是鳳陽(Fengyang),曼努埃尔·余邦的族谱中的一个村子。</span></p>
           <div class="a6-stamp a6-stamp--pending" data-a6-stamp role="img" aria-label="POR CONFIRMAR"></div>
         </div>
       </article>
       <article class="a6-case a6-case--pending" id="a6-c-otronombre" data-a6-case>
         <div class="a6-paper">
-          <h3 class="a6-case-title"><span data-lang="es">El otro nombre</span><span data-lang="en">The other name</span><span data-lang="zh">另一个名字</span></h3>
+          <h4 class="a6-case-title"><span data-lang="es">El otro nombre</span><span data-lang="en">The other name</span><span data-lang="zh">另一个名字</span></h4>
           <p class="a6-human"><span data-lang="es">La familia recuerda también a "Cheung Yee Wong" como otro nombre de Miguel.</span><span data-lang="en">The family also remembers "Cheung Yee Wong" as another name for Miguel.</span><span data-lang="zh">家里人还记得 "Cheung Yee Wong" 是米格尔的另一个名字。</span></p>
           <div class="a6-stamp a6-stamp--pending" data-a6-stamp role="img" aria-label="POR CONFIRMAR"></div>
         </div>
       </article>
       <article class="a6-case a6-case--pending" id="a6-c-cuatro" data-a6-case>
         <div class="a6-paper">
-          <h3 class="a6-case-title"><span data-lang="es">Los cuatro hermanos</span><span data-lang="en">The four brothers</span><span data-lang="zh">四兄弟</span></h3>
+          <h4 class="a6-case-title"><span data-lang="es">Los cuatro hermanos</span><span data-lang="en">The four brothers</span><span data-lang="zh">四兄弟</span></h4>
           <p class="a6-human"><span data-lang="es">Según la tradición del clan, cuatro hermanos fundaron los primeros pueblos entre Taishan y Kaiping, hacia 1279.</span><span data-lang="en">By clan tradition, four brothers founded the first villages between Taishan and Kaiping, around 1279.</span><span data-lang="zh">按宗族传说,约在1279年,四兄弟在台山与开平之间建起了最早的村落。</span></p>
           <div class="a6-stamp a6-stamp--pending" data-a6-stamp role="img" aria-label="POR CONFIRMAR"></div>
         </div>
       </article>
       <article class="a6-case a6-case--pending" id="a6-c-region" data-a6-case>
         <div class="a6-paper">
-          <h3 class="a6-case-title"><span data-lang="es">La región</span><span data-lang="en">The region</span><span data-lang="zh">故地</span></h3>
+          <h4 class="a6-case-title"><span data-lang="es">La región</span><span data-lang="en">The region</span><span data-lang="zh">故地</span></h4>
           <p class="a6-human"><span data-lang="es">Se calcula que en Baisha vive más de la mitad de los Yee de Taishan: unas 16,500 personas en 109 aldeas.</span><span data-lang="en">It is estimated that more than half of Taishan's Yee live in Baisha: some 16,500 people in 109 villages.</span><span data-lang="zh">据估计,台山余氏过半居住在白沙:约一万六千五百人,分布在109个村。</span></p>
           <div class="a6-stamp a6-stamp--pending" data-a6-stamp role="img" aria-label="POR CONFIRMAR"></div>
         </div>
       </article>
       <article class="a6-case a6-case--pending" id="a6-c-rama" data-a6-case>
         <div class="a6-paper">
-          <h3 class="a6-case-title"><span data-lang="es">La rama</span><span data-lang="en">The branch</span><span data-lang="zh">支系</span></h3>
+          <h4 class="a6-case-title"><span data-lang="es">La rama</span><span data-lang="en">The branch</span><span data-lang="zh">支系</span></h4>
           <p class="a6-human"><span data-lang="es">El zupu 余紹賢堂, donde aparece la familia de Manuel Yee Pang, sería una rama del tercer hijo de 余靖. Que la familia de Miguel venga de él sigue sin saberse.</span><span data-lang="en">The zupu 余紹賢堂, where Manuel Yee Pang's family appears, would be a branch of the third son of 余靖. Whether Miguel's family comes from him is still unknown.</span><span data-lang="zh">记有曼努埃尔·余邦一家的族谱余紹賢堂,据说属于余靖第三子一支。米格尔一家是否出自他,至今不知。</span></p>
           <div class="a6-stamp a6-stamp--pending" data-a6-stamp role="img" aria-label="POR CONFIRMAR"></div>
         </div>
       </article>
       <article class="a6-case a6-case--pending" id="a6-c-quienes" data-a6-case>
         <div class="a6-paper">
-          <h3 class="a6-case-title"><span data-lang="es">Los que no se sabe</span><span data-lang="en">Those we cannot trace</span><span data-lang="zh">下落不明的人</span></h3>
+          <h4 class="a6-case-title"><span data-lang="es">Los que no se sabe</span><span data-lang="en">Those we cannot trace</span><span data-lang="zh">下落不明的人</span></h4>
           <p class="a6-human"><span data-lang="es">De los demás hermanos no se sabe si siguen en México o si regresaron a China, ni dónde están sus hijos.</span><span data-lang="en">Of the other brothers it is not known whether they stayed in Mexico or returned to China, nor where their children are.</span><span data-lang="zh">其余兄弟是留在墨西哥,还是回了中国,不得而知;他们的后人在何处,也不知道。</span></p>
           <div class="a6-stamp a6-stamp--pending" data-a6-stamp role="img" aria-label="POR CONFIRMAR"></div>
         </div>
@@ -3069,7 +3076,8 @@ html[data-lang="zh"] .sn-cine__title { font-family: var(--font-cjk, serif); }
   </figure>
 </section>
 
-<section class="act a7" id="acto7" data-act="7" data-title-es="El altar" data-title-en="The altar" data-title-zh="祖先的神龛">
+<section class="act a7" id="acto7" data-act="7" data-title-es="El altar" data-title-en="The altar" data-title-zh="祖先的神龛" aria-labelledby="a7-h">
+  <h2 class="sr-only" id="a7-h"><span data-lang="es">El altar</span><span data-lang="en">The altar</span><span data-lang="zh">祖先的神龛</span></h2>
   <div class="a7-track">
     <div class="a7-stage">
       <div class="a7-glow" aria-hidden="true"></div>
@@ -4818,13 +4826,18 @@ window.Santuario.register(6, function (ctx) {
       var txt = sp.textContent;
       var zh = sp.getAttribute('data-lang') === 'zh';
       var parts = zh ? txt.split('') : txt.split(/\s+/).filter(Boolean);
-      sp.setAttribute('aria-label', txt);
+      /* el lector de pantalla lee el texto completo; las palabras animadas quedan ocultas para el */
       sp.textContent = '';
+      var sr = document.createElement('span');
+      sr.className = 'sr-only'; sr.textContent = txt;
+      var vis = document.createElement('span');
+      vis.setAttribute('aria-hidden', 'true');
+      sp.appendChild(sr); sp.appendChild(vis);
       parts.forEach(function (p, i) {
         var w = document.createElement('span');
-        w.className = 'a6-w'; w.setAttribute('aria-hidden', 'true'); w.textContent = p;
-        sp.appendChild(w);
-        if (!zh && i < parts.length - 1) sp.appendChild(document.createTextNode(' '));
+        w.className = 'a6-w'; w.textContent = p;
+        vis.appendChild(w);
+        if (!zh && i < parts.length - 1) vis.appendChild(document.createTextNode(' '));
         out.push(w);
       });
     });

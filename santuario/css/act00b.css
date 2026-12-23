@@ -70,7 +70,7 @@
 .src-row { margin: 0; font-size: var(--fs-base); line-height: 1.45; }
 .src-row b { display: block; font-weight: 600; color: var(--gold); letter-spacing: .06em; text-transform: uppercase; font-size: 1rem; }
 .sources-end { text-align: center; margin: var(--sp-6) 0 0; }
-.sources-top { color: var(--gold-bright); font-size: var(--fs-base); }
+.sources-top { color: var(--gold-bright); font-size: var(--fs-base); display: inline-block; padding: 12px 8px; margin: -12px -8px; } /* area tactil de 44 px sin mover el diseno */
 .sources-top:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 3px; }
-.minute-more { display: block; margin-top: var(--sp-3); color: var(--gold-bright); font-size: var(--fs-base); }
+.minute-more { display: block; margin-top: calc(var(--sp-3) - 6px); margin-bottom: -6px; padding: 6px 0; color: var(--gold-bright); font-size: var(--fs-base); } /* area tactil de 44 px sin mover el diseno */
 @media (max-width: 819px) { .sources { padding-right: 52px; } }

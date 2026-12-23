@@ -40,5 +40,5 @@
   .doc-seal, .minute-seal, .a5t-seal, .a3-seal, .a4-stamp { border: 0.5pt solid #000 !important; padding: 0 2mm; font-size: 9pt !important; }
   a { text-decoration: none; }
   .sources a[href^="http"]::after { content: " (" attr(href) ")"; }
-  h1, h2, h3 { break-after: avoid; }
+  h1, h2, h3, h4 { break-after: avoid; }
 }
