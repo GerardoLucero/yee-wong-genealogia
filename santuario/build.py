@@ -7,6 +7,7 @@ Uso:
   python3 santuario/build.py --check-only
 Solo stdlib. Tolera archivos ausentes y los lista al final.
 """
+import json
 import re
 import sys
 from collections import Counter
@@ -25,6 +26,8 @@ VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "met
         "param", "source", "track", "wbr"}
 
 SITE = "https://gerardolucero.github.io/yee-wong-genealogia/"
+TITLE = "Familia Yee Wong: de Taishan a Baja California Sur"
+OG_ALT = "Retrato en sepia de Miguel Yee Wong y el título Familia Yee Wong"
 DESC = ("Miguel Yee salió de Taishan, en el sur de China, cruzó el mar y echó raíces en Baja California Sur. "
         "La historia de cómo su familia lo está encontrando.")
 FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E"
@@ -57,6 +60,22 @@ CJK_CHROME = "余中文"  # sello del motor y etiqueta del selector de idioma, v
 NOTO_FAMILY = "Noto Serif SC"
 NOTO_CORE = "noto-serif-sc-core.woff2"
 NOTO_VISIBLE = "noto-serif-sc-visible.woff2"
+
+# Datos estructurados: solo hechos confirmados (FACTS.md). Sin fecha de nacimiento exacta
+# (solo el rango, en la descripcion) y sin nombres chinos.
+JSON_LD = {
+    "@context": "https://schema.org",
+    "@graph": [
+        {"@type": "WebSite", "@id": SITE + "#sitio", "url": SITE, "name": "Familia Yee Wong",
+         "inLanguage": ["es", "en", "zh-Hans"], "about": {"@id": SITE + "#miguel"}},
+        {"@type": "Person", "@id": SITE + "#miguel", "name": "Miguel Yee Wong",
+         "description": "Antepasado de la familia Yee Wong de Baja California Sur. "
+                        "Nació entre 1882 y 1892 (fecha por confirmar).",
+         "deathDate": "1977-05-04",
+         "deathPlace": {"@type": "Place", "name": "San Juan de los Planes, Baja California Sur, México"},
+         "url": SITE},
+    ],
+}
 
 omitted = []
 
@@ -277,8 +296,9 @@ def build():
         "<head>",
         '<meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
-        "<title>Familia Yee Wong: de Taishan a Baja California Sur</title>",
+        "<title>%s</title>" % TITLE,
         '<meta name="description" content="%s">' % DESC,
+        '<link rel="canonical" href="%s">' % SITE,
         '<link rel="icon" href="%s">' % FAVICON,
         '<meta property="og:type" content="website">',
         '<meta property="og:title" content="Familia Yee Wong">',
@@ -287,8 +307,17 @@ def build():
         '<meta property="og:image" content="%simg/pub/og.jpg">' % (SITE + "santuario/"),
         '<meta property="og:image:width" content="1200">',
         '<meta property="og:image:height" content="630">',
+        '<meta property="og:image:alt" content="%s">' % OG_ALT,
+        '<meta property="og:site_name" content="Familia Yee Wong">',
         '<meta property="og:locale" content="es_MX">',
+        '<meta property="og:locale:alternate" content="en_US">',
+        '<meta property="og:locale:alternate" content="zh_CN">',
         '<meta name="twitter:card" content="summary_large_image">',
+        '<meta name="twitter:title" content="%s">' % TITLE,
+        '<meta name="twitter:description" content="%s">' % DESC,
+        '<meta name="twitter:image" content="%simg/pub/og.jpg">' % (SITE + "santuario/"),
+        '<meta name="twitter:image:alt" content="%s">' % OG_ALT,
+        '<script type="application/ld+json">%s</script>' % json.dumps(JSON_LD, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
         '<meta name="theme-color" content="#120a0a">',
         '<link rel="preload" href="__FONTS__/%s" as="font" type="font/woff2" crossorigin>' % NOTO_CORE,
         style_block("fonts/fonts.css", read("fonts/fonts.css") or ""),
