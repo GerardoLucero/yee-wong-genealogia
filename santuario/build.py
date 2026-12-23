@@ -308,7 +308,9 @@ def build():
     ])
     OUT.write_text(html.replace("__FONTS__", "fonts"), encoding="utf-8")
     # copia para la raiz del repo (GitHub Pages): las imagenes se sirven desde santuario/
-    (ROOT.parent / "index.html").write_text(html.replace("__FONTS__", "santuario/fonts").replace('src="img/pub/', 'src="santuario/img/pub/').replace('href="img/pub/', 'href="santuario/img/pub/'), encoding="utf-8")
+    root = html.replace("__FONTS__", "santuario/fonts").replace('src="img/pub/', 'src="santuario/img/pub/').replace('href="img/pub/', 'href="santuario/img/pub/')
+    root = re.sub(r'srcset="([^"]*)"', lambda m: 'srcset="%s"' % re.sub(r'(^|,\s*)img/pub/', r'\1santuario/img/pub/', m.group(1)), root)
+    (ROOT.parent / "index.html").write_text(root, encoding="utf-8")
     return html, acts
 
 
