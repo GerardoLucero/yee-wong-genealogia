@@ -212,7 +212,8 @@ html[data-lang="zh"] [data-lang]:not([data-lang="zh"]) {
   z-index: 110;
 }
 .sn-notice__close {
-  min-height: 32px;
+  min-height: 44px;
+  min-width: 44px;
   padding: 0 12px;
   border: 1px solid var(--gold, #c9a45c);
   background: transparent;
@@ -226,12 +227,17 @@ html[data-lang="zh"] [data-lang]:not([data-lang="zh"]) {
 /* Movil */
 @media (max-width: 480px) {
   .sn-tools { top: 14px; right: 12px; gap: 6px; }
-  .sn-lang button, .sn-audio { padding: 0 10px; font-size: 16px; min-height: 44px; }
-  .sn-audio [data-lang] { display: none !important; } /* solo el icono en movil */
+  .sn-lang button, .sn-audio { padding: 0 10px; font-size: 16px; min-height: 44px; min-width: 44px; justify-content: center; }
+  /* solo el icono en movil; el texto del idioma activo queda para el lector de pantalla */
+  .sn-audio { position: relative; }
+  .sn-audio [data-lang] { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   .sn-acts { right: 0; }
-  .sn-acts__dot { min-width: 36px; min-height: 36px; }
+  .sn-acts__dot { min-width: 44px; min-height: 36px; }
   .sn-acts__num { width: 30px; height: 30px; font-size: 16px; }
   .sn-acts__title { display: none; }
+}
+@media (max-width: 480px) and (min-height: 600px) {
+  .sn-acts__dot { min-height: 44px; } /* objetivo tactil de 44 px cuando cabe en alto */
 }
 
 /* Efectos globales (el motor no los crea con reduced-motion) */

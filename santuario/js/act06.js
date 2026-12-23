@@ -1,6 +1,7 @@
 /* Acto 6: La investigacion. Tablero de detective: papeles vuelan y se apilan, sellos golpean, hilos rojos se dibujan. */
 window.Santuario.register(6, function (ctx) {
   var gsap = ctx.gsap, ST = ctx.ScrollTrigger, sec = ctx.section;
+  var loop = ctx.loop || function (t) { return t; }; // bucles infinitos: el motor los pausa fuera de vista
   if (ctx.reduced || !gsap || !ST) return;
   var NS = 'http://www.w3.org/2000/svg';
   var q = function (s, r) { return Array.prototype.slice.call((r || sec).querySelectorAll(s)); };
@@ -13,13 +14,18 @@ window.Santuario.register(6, function (ctx) {
       var txt = sp.textContent;
       var zh = sp.getAttribute('data-lang') === 'zh';
       var parts = zh ? txt.split('') : txt.split(/\s+/).filter(Boolean);
-      sp.setAttribute('aria-label', txt);
+      /* el lector de pantalla lee el texto completo; las palabras animadas quedan ocultas para el */
       sp.textContent = '';
+      var sr = document.createElement('span');
+      sr.className = 'sr-only'; sr.textContent = txt;
+      var vis = document.createElement('span');
+      vis.setAttribute('aria-hidden', 'true');
+      sp.appendChild(sr); sp.appendChild(vis);
       parts.forEach(function (p, i) {
         var w = document.createElement('span');
-        w.className = 'a6-w'; w.setAttribute('aria-hidden', 'true'); w.textContent = p;
-        sp.appendChild(w);
-        if (!zh && i < parts.length - 1) sp.appendChild(document.createTextNode(' '));
+        w.className = 'a6-w'; w.textContent = p;
+        vis.appendChild(w);
+        if (!zh && i < parts.length - 1) vis.appendChild(document.createTextNode(' '));
         out.push(w);
       });
     });
@@ -52,9 +58,9 @@ window.Santuario.register(6, function (ctx) {
     gsap.set(allDraw, { strokeDasharray: 100, strokeDashoffset: 100 });
     var beats = q('[data-a6-beat]', scene);
     gsap.set(beats, { opacity: 0, y: 10 });
-    gsap.to(q('.a6-halo--pulse', scene), { attr: { r: 40 }, opacity: 0.05, duration: 1.4, repeat: -1, ease: 'sine.out' });
-    gsap.to(q('.a6-halo--blink', scene), { opacity: 0.08, duration: 1.2, repeat: -1, yoyo: true, ease: 'sine.inOut' });
-    gsap.to(q('.a6-node--q .a6-dot-n', scene), { opacity: 0.35, duration: 1.2, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+    loop(gsap.to(q('.a6-halo--pulse', scene), { attr: { r: 40 }, opacity: 0.05, duration: 1.4, repeat: -1, ease: 'sine.out' }));
+    loop(gsap.to(q('.a6-halo--blink', scene), { opacity: 0.08, duration: 1.2, repeat: -1, yoyo: true, ease: 'sine.inOut' }));
+    loop(gsap.to(q('.a6-node--q .a6-dot-n', scene), { opacity: 0.35, duration: 1.2, repeat: -1, yoyo: true, ease: 'sine.inOut' }));
     var tl = gsap.timeline({ defaults: { ease: 'none' },
       scrollTrigger: { trigger: scene, start: 'top top', end: '+=280%', pin: true, scrub: 0.8, anticipatePin: 1 } });
     for (var s = 1; s <= 7; s++) {
@@ -86,7 +92,7 @@ window.Santuario.register(6, function (ctx) {
         scrollTrigger: { trigger: card, start: 'top 98%', end: 'top 55%', scrub: 0.7, invalidateOnRefresh: true } });
     gsap.fromTo(pin, { scale: 0 }, { scale: 1, ease: 'back.out(3)',
       scrollTrigger: { trigger: card, start: 'top 60%', end: 'top 52%', scrub: true } });
-    gsap.to(pin, { scale: 1.18, duration: 1.4 + (i % 3) * 0.3, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+    loop(gsap.to(pin, { scale: 1.18, duration: 1.4 + (i % 3) * 0.3, repeat: -1, yoyo: true, ease: 'sine.inOut' }));
 
     /* Sello: golpe, shake, destello dorado y chispas */
     var stamp = card.querySelector('[data-a6-stamp]');
@@ -103,8 +109,8 @@ window.Santuario.register(6, function (ctx) {
           .to(card, { x: 3, y: 2, duration: 0.04 })
           .to(card, { x: -2, y: -1, duration: 0.04 })
           .to(card, { x: 0, y: 0, rotation: 0, duration: 0.12, ease: 'power2.out' });
-        if (confirmed) gsap.to(stamp, { scale: 1.06, duration: 1.6, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: 0.6 });
-        else gsap.to(stamp, { rotation: 5, duration: 2.4, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: 0.6 });
+        if (confirmed) loop(gsap.to(stamp, { scale: 1.06, duration: 1.6, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: 0.6 }));
+        else loop(gsap.to(stamp, { rotation: 5, duration: 2.4, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: 0.6 }));
       }
     });
   });

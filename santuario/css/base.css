@@ -26,7 +26,7 @@ html[lang="zh"] [data-lang="zh"], html[lang="zh-Hans"] [data-lang="zh"] { displa
 html[lang="zh"] body, html[lang="zh-Hans"] body { font-family: var(--font-cjk); }
 
 /* Tipografia */
-h1, h2, h3 { font-weight: 500; line-height: var(--lh-tight); letter-spacing: 0.01em; }
+h1, h2, h3, h4 { font-weight: 500; line-height: var(--lh-tight); letter-spacing: 0.01em; }
 h1 { font-size: var(--fs-2xl); }
 h2 { font-size: var(--fs-xl); }
 h3 { font-size: var(--fs-lg); }
@@ -202,6 +202,11 @@ html.reveal-ready .stroke-draw:not(.is-in) { stroke-dashoffset: var(--len, 1000)
 .ink-blot { position: absolute; border-radius: 50%; background: radial-gradient(circle, var(--ink) 0%, transparent 70%); pointer-events: none; }
 .ripple-ring { position: absolute; border-radius: 50%; border: 1px solid var(--accent); pointer-events: none; }
 .lantern-glow { filter: drop-shadow(0 0 18px rgba(227, 66, 52, 0.75)); }
+
+/* Las animaciones CSS de un acto solo corren con el acto a la vista (el motor marca .is-active;
+   html.sn-vis solo existe con movimiento normal y GSAP cargado) */
+html.sn-vis .act:not(.is-active), html.sn-vis .act:not(.is-active) *,
+html.sn-vis .act:not(.is-active) *::before, html.sn-vis .act:not(.is-active) *::after { animation-play-state: paused !important; }
 
 /* Movimiento reducido: todo estatico y visible */
 @media (prefers-reduced-motion: reduce) {

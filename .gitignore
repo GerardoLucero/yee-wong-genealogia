@@ -5,3 +5,4 @@ santuario/_brief/
 santuario/dbg*.html
 santuario/debug.html
 images/
+__pycache__/

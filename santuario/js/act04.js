@@ -1,6 +1,7 @@
 /* Acto IV: Mexico. Pin + scrub: tinta a atardecer, parallax multicapa, particulas, texto por palabras, censo revelado. */
 window.Santuario.register(4, function (ctx) {
   var gsap = ctx.gsap, ScrollTrigger = ctx.ScrollTrigger, sec = ctx.section;
+  var loop = ctx.loop || function (t) { return t; }; // bucles infinitos: el motor los pausa fuera de vista
   if (!gsap || !ScrollTrigger || !sec || ctx.reduced) return; // estatico: todo visible
 
   var q = function (s) { return sec.querySelector(s); };
@@ -50,10 +51,10 @@ window.Santuario.register(4, function (ctx) {
     m.style.left = (Math.random() * 100) + '%'; m.style.top = (30 + Math.random() * 70) + '%';
     var sz = 2 + Math.random() * 4; m.style.width = m.style.height = sz + 'px';
     layer.appendChild(m);
-    gsap.fromTo(m, { y: 0, x: 0, opacity: 0 }, {
+    loop(gsap.fromTo(m, { y: 0, x: 0, opacity: 0 }, {
       y: -(120 + Math.random() * 260), x: (Math.random() - 0.5) * 160, opacity: 0.4 + Math.random() * 0.6,
       duration: 4 + Math.random() * 5, delay: Math.random() * 5, ease: 'sine.inOut', repeat: -1, yoyo: true
-    });
+    }));
   }
 
   var T = 11; // duracion total de la linea de tiempo
@@ -92,11 +93,11 @@ window.Santuario.register(4, function (ctx) {
 
   // Movimiento continuo
   qa('.a4-wave').forEach(function (w, j) {
-    gsap.to(w, { x: j % 2 ? 100 : -100, duration: 4 + j, ease: 'sine.inOut', repeat: -1, yoyo: true });
+    loop(gsap.to(w, { x: j % 2 ? 100 : -100, duration: 4 + j, ease: 'sine.inOut', repeat: -1, yoyo: true }));
   });
-  gsap.to(qa('.a4-cactus'), { rotation: 1.5, transformOrigin: '50% 100%', duration: 3, ease: 'sine.inOut', repeat: -1, yoyo: true });
-  gsap.to(qa('.a4-palm'), { rotation: 2, transformOrigin: '50% 100%', duration: 2.6, ease: 'sine.inOut', repeat: -1, yoyo: true, stagger: 0.7 });
-  gsap.to(q('.a4-chop'), { rotation: -1, duration: 2.4, ease: 'sine.inOut', repeat: -1, yoyo: true });
+  loop(gsap.to(qa('.a4-cactus'), { rotation: 1.5, transformOrigin: '50% 100%', duration: 3, ease: 'sine.inOut', repeat: -1, yoyo: true }));
+  loop(gsap.to(qa('.a4-palm'), { rotation: 2, transformOrigin: '50% 100%', duration: 2.6, ease: 'sine.inOut', repeat: -1, yoyo: true, stagger: 0.7 }));
+  loop(gsap.to(q('.a4-chop'), { rotation: -1, duration: 2.4, ease: 'sine.inOut', repeat: -1, yoyo: true }));
 
   // 1. intro
   wordsIn('intro', 0.05, 0.03);

@@ -430,13 +430,51 @@
   }
 
   /* ---------- actos ---------- */
+  /* Bucles infinitos por acto (tweens GSAP repeat:-1): solo corren con el acto a la vista.
+     Los actos los registran con ctx.loop(tween); watchActs() los pausa y reanuda. */
+  var loopsByAct = {};
+  function actLoops(n) {
+    if (!loopsByAct[n]) {
+      var list = [], on = false;
+      loopsByAct[n] = {
+        add: function (t) { if (t && t.pause) { list.push(t); if (!on) { t.pause(); } } return t; },
+        set: function (v) {
+          if (v === on) { return; }
+          on = v;
+          list.forEach(function (t) { if (v) { t.resume(); } else { t.pause(); } });
+        }
+      };
+    }
+    return loopsByAct[n];
+  }
+
+  /* Marca .is-active en el acto visible (las animaciones CSS de los demas quedan en pausa,
+     ver base.css) y pausa o reanuda sus bucles GSAP. */
+  function watchActs() {
+    if (reduced || !ST) { return; }
+    document.documentElement.classList.add('sn-vis');
+    Array.prototype.forEach.call(document.querySelectorAll('.act[data-act]'), function (section) {
+      var loops = actLoops(Number(section.getAttribute('data-act')));
+      var apply = function (active) {
+        section.classList.toggle('is-active', active);
+        loops.set(active);
+      };
+      ST.create({
+        trigger: section, start: 'top bottom', end: 'bottom top',
+        onToggle: function (self) { apply(self.isActive); },
+        onRefresh: function (self) { var y = self.scroll(); apply(y >= self.start && y <= self.end); }
+      });
+    });
+  }
+
   function initAct(n) {
     var fn = registry[n];
     var section = actSection(n);
     if (!fn) { return; }
     if (!section) { log('acto ' + n + ' registrado pero sin <section> en el HTML'); return; }
+    var loops = actLoops(n);
     try {
-      fn({ gsap: gsap, ScrollTrigger: ST, section: section, reduced: reduced });
+      fn({ gsap: gsap, ScrollTrigger: ST, section: section, reduced: reduced, loop: loops.add });
       section.classList.add('is-ready');
     } catch (err) {
       section.classList.add('is-broken');
@@ -508,14 +546,27 @@
     setLang(state.lang); // marca botones ahora que existen
     if (reduced) { showReducedNotice(); }
 
-    Object.keys(registry).map(Number).sort(function (a, b) { return a - b; }).forEach(initAct);
+    // cada acto se inicia en su propia tarea para no bloquear el hilo principal con una sola tarea larga
+    var order = Object.keys(registry).map(Number).sort(function (a, b) { return a - b; });
+    var i = 0;
+    (function next() {
+      if (i < order.length) {
+        initAct(order[i++]);
+        setTimeout(next, 0);
+        return;
+      }
+      finishStart(parts);
+    })();
+  }
 
+  function finishStart(parts) {
     fixWordSpaces();
     wireProgress(parts);
     buildSoundHint(parts);
     buildFx(parts);
     buildSeal();
     wireHint(parts.acts[0]);
+    watchActs();
     watchAssets();
     refreshSoon();
 

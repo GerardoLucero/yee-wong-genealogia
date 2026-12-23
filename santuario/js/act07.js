@@ -81,7 +81,17 @@ window.Santuario.register(7, function (ctx) {
   function stop() { running = false; }
 
   resize();
-  window.addEventListener('resize', function () { resize(); ST.refresh(); });
+  // con debounce y solo si cambia el ancho: en movil la barra de direcciones cambia el alto en cada scroll
+  var lastW = window.innerWidth, resizeT = 0;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeT);
+    resizeT = setTimeout(function () {
+      if (window.innerWidth === lastW) return;
+      lastW = window.innerWidth;
+      resize();
+      if (!ctx.reduced) ST.refresh();
+    }, 200);
+  });
   if (ctx.reduced) {
     // estatico: sin particulas ni pin; todo legible en flujo
     return;
