@@ -3,6 +3,7 @@
 
   window.Santuario.register(3, function (ctx) {
     var gsap = ctx.gsap, ScrollTrigger = ctx.ScrollTrigger, root = ctx.section;
+    var loop = ctx.loop || function (t) { return t; }; // bucles infinitos: el motor los pausa fuera de vista
     var q = function (s) { return root.querySelector(s); };
     var qa = function (s) { return Array.prototype.slice.call(root.querySelectorAll(s)); };
 
@@ -107,25 +108,25 @@
       (function (el, k) {
         var x = Math.random() * 100, size = 2 + Math.random() * 4;
         gsap.set(el, { left: x + '%', top: (40 + Math.random() * 55) + '%', width: size, height: size });
-        gsap.to(el, {
+        loop(gsap.to(el, {
           y: -(60 + Math.random() * 140), x: (Math.random() - 0.5) * 60,
           opacity: 0.9, duration: 2.5 + Math.random() * 3, delay: Math.random() * 4,
           repeat: -1, ease: 'sine.inOut', yoyo: true, repeatRefresh: false
-        });
+        }));
       })(sp, i);
     }
 
     // olas y nubes en movimiento continuo, independiente del scroll
     waves.forEach(function (w, k) {
-      gsap.to(w, { x: (k % 2 ? 1 : -1) * (30 + k * 14), duration: 5 + k * 1.5, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+      loop(gsap.to(w, { x: (k % 2 ? 1 : -1) * (30 + k * 14), duration: 5 + k * 1.5, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
     });
     clouds.forEach(function (c, k) {
-      gsap.to(c, { x: (k % 2 ? -1 : 1) * 70, duration: 18 + k * 6, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+      loop(gsap.to(c, { x: (k % 2 ? -1 : 1) * 70, duration: 18 + k * 6, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
     });
     qa('.a3-seamarks path').forEach(function (m, k) {
-      gsap.to(m, { x: 18, opacity: 0.15, duration: 2.6 + k * 0.4, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+      loop(gsap.to(m, { x: 18, opacity: 0.15, duration: 2.6 + k * 0.4, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
     });
-    gsap.to(qa('.a3-pt-dot'), { scale: 1.35, duration: 1.1, ease: 'sine.inOut', yoyo: true, repeat: -1, stagger: 0.3, transformOrigin: '50% 50%' });
+    loop(gsap.to(qa('.a3-pt-dot'), { scale: 1.35, duration: 1.1, ease: 'sine.inOut', yoyo: true, repeat: -1, stagger: 0.3, transformOrigin: '50% 50%' }));
 
     gsap.set(nightLayer, { opacity: 0 });
     gsap.set(cards, { opacity: 0, y: 24 });
@@ -210,7 +211,7 @@
     tl.to(waves[2], { xPercent: -4, ease: 'none', duration: 1 }, 0);
 
     // balanceo suave del barco independiente del scroll
-    gsap.to(q('.a3-ship-bob'), { y: -3, rotation: 3, transformOrigin: '50% 100%', duration: 1.8, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+    loop(gsap.to(q('.a3-ship-bob'), { y: -3, rotation: 3, transformOrigin: '50% 100%', duration: 1.8, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
 
     // marcadores: pulso en los hitos que se alcanzan
     function pulse(el) {

@@ -203,6 +203,11 @@ html.reveal-ready .stroke-draw:not(.is-in) { stroke-dashoffset: var(--len, 1000)
 .ripple-ring { position: absolute; border-radius: 50%; border: 1px solid var(--accent); pointer-events: none; }
 .lantern-glow { filter: drop-shadow(0 0 18px rgba(227, 66, 52, 0.75)); }
 
+/* Las animaciones CSS de un acto solo corren con el acto a la vista (el motor marca .is-active;
+   html.sn-vis solo existe con movimiento normal y GSAP cargado) */
+html.sn-vis .act:not(.is-active), html.sn-vis .act:not(.is-active) *,
+html.sn-vis .act:not(.is-active) *::before, html.sn-vis .act:not(.is-active) *::after { animation-play-state: paused !important; }
+
 /* Movimiento reducido: todo estatico y visible */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }

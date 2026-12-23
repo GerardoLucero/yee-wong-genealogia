@@ -37,8 +37,8 @@ window.Santuario.register(1, function (ctx) {
   }
   var gold = (getComputedStyle(document.documentElement).getPropertyValue('--gold') || '#c9a24a').trim();
   function draw(t) {
+    if (!visible) { raf = 0; return; } // fuera de vista no se agenda el siguiente cuadro
     raf = requestAnimationFrame(draw);
-    if (!visible) return;
     cx.clearRect(0, 0, W, H);
     cx.fillStyle = gold;
     for (var i = 0; i < dots.length; i++) {
@@ -51,7 +51,7 @@ window.Santuario.register(1, function (ctx) {
     }
   }
   raf = requestAnimationFrame(draw);
-  ST.create({ trigger: sec, start: 'top bottom', end: 'bottom top', onToggle: function (s) { visible = s.isActive; } });
+  ST.create({ trigger: sec, start: 'top bottom', end: 'bottom top', onToggle: function (s) { visible = s.isActive; if (visible && !raf) raf = requestAnimationFrame(draw); } });
 
   /* Estado inicial: oscuridad total */
   gsap.set(glow, { '--a1-r': '0%' });
