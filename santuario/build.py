@@ -42,7 +42,142 @@ NOSCRIPT_CSS = (
     "</style></noscript>"
 )
 
+# Caracteres chinos (CJK) que usa el sitio. La fuente Noto Serif SC se sirve en tres
+# subsets con unicode-range disjuntos (ver tools/fuentes_cjk.py y fonts/LEEME.md):
+#   core    -> primera vista en ES/EN (portada y selector de idioma), con preload
+#   visible -> el resto de lo que se ve en ES/EN (fuera de <span data-lang="zh">)
+#   zh      -> todo lo demas; solo se baja al elegir 中文
+# El navegador baja una cara en cuanto hay texto suyo maquetado (aunque este fuera de
+# pantalla), por eso el corte es por idioma y no por acto.
+# El check exige que cada caracter usado este cubierto por algun subset.
+CJK_RE = re.compile("[\u2e80-\u9fff\u3000-\u303f\uf900-\ufaff\ufe30-\ufe4f\uff00-\uffef"
+                    "\U00020000-\U0003ffff]")
+CJK_SOURCES = ["acts/*.html", "js/*.js", "css/*.css", "content/*.json", "img/motifs.svg"]
+CJK_CHROME = "余中文"  # sello del motor y etiqueta del selector de idioma, visibles en ES/EN
+NOTO_FAMILY = "Noto Serif SC"
+NOTO_CORE = "noto-serif-sc-core.woff2"
+NOTO_VISIBLE = "noto-serif-sc-visible.woff2"
+
 omitted = []
+
+
+class _VisibleCJK(HTMLParser):
+    """CJK fuera de los <span data-lang="zh">, es decir, lo que se ve en ES/EN."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack = []
+        self.chars = set()
+
+    def handle_starttag(self, tag, attrs):
+        if tag in VOID:
+            return
+        self.stack.append(dict(attrs).get("data-lang") == "zh")
+
+    def handle_endtag(self, tag):
+        if tag not in VOID and self.stack:
+            self.stack.pop()
+
+    def handle_data(self, data):
+        if not any(self.stack):
+            self.chars.update(CJK_RE.findall(data))
+
+
+def cjk_chars():
+    """Todos los caracteres CJK de actos, js, css y content."""
+    chars = set()
+    for pattern in CJK_SOURCES:
+        for p in ROOT.glob(pattern):
+            chars.update(CJK_RE.findall(p.read_text(encoding="utf-8")))
+    return chars
+
+
+def _visible_cjk(rel):
+    p = ROOT / rel
+    if not p.is_file():
+        return set()
+    v = _VisibleCJK()
+    v.feed(p.read_text(encoding="utf-8"))
+    return v.chars
+
+
+def cjk_tiers():
+    """Reparte los caracteres usados en los tres subsets (core, visible, zh)."""
+    used = cjk_chars()
+    core = (set(CJK_CHROME) | _visible_cjk("acts/00-portada.html")) & (used | set(CJK_CHROME))
+    visible = set()
+    for p in ROOT.glob("acts/*.html"):
+        visible |= _visible_cjk("acts/" + p.name)
+    visible -= core
+    zh = used - core - visible
+    return core, visible, zh
+
+
+def parse_unicode_range(value):
+    cps = set()
+    for part in value.split(","):
+        part = part.strip().upper().replace("U+", "")
+        if not part:
+            continue
+        if "-" in part:
+            a, b = part.split("-", 1)
+            cps.update(range(int(a, 16), int(b, 16) + 1))
+        elif "?" in part:
+            cps.update(range(int(part.replace("?", "0"), 16), int(part.replace("?", "F"), 16) + 1))
+        else:
+            cps.add(int(part, 16))
+    return cps
+
+
+def font_faces(css, family):
+    """[(archivo, codepoints)] de cada @font-face de la familia."""
+    faces = []
+    for block in re.findall(r"@font-face\s*\{([^}]*)\}", css):
+        fam = re.search(r"font-family:\s*['\"]?([^;'\"]+)", block)
+        if not fam or fam.group(1).strip() != family:
+            continue
+        src = re.search(r"url\(([^)]+)\)", block)
+        rng = re.search(r"unicode-range:\s*([^;]+);", block)
+        faces.append((src.group(1).strip("'\"") if src else "", parse_unicode_range(rng.group(1)) if rng else None))
+    return faces
+
+
+def check_cjk_fonts():
+    """Cada caracter CJK usado debe estar en el unicode-range de algun subset de Noto Serif SC."""
+    problems, warnings = [], []
+    css = read("fonts/fonts.css")
+    if css is None:
+        return ["fonts/fonts.css no existe"], warnings
+    faces = font_faces(css, NOTO_FAMILY)
+    if not faces:
+        return ["fonts/fonts.css: no hay @font-face de %s" % NOTO_FAMILY], warnings
+    covered = set()
+    for src, cps in faces:
+        f = ROOT / "fonts" / src.replace("__FONTS__/", "")
+        if not f.is_file():
+            problems.append("fonts/fonts.css apunta a %s, que no existe" % src)
+        if cps is None:
+            return problems, warnings  # una cara sin unicode-range cubre todo lo que tenga la fuente
+        covered |= cps
+    missing = sorted(c for c in cjk_chars() if ord(c) not in covered)
+    if missing:
+        problems.append("%d caracter(es) chino(s) sin subset en Noto Serif SC: %s. "
+                        "Regenera con: python3 santuario/tools/fuentes_cjk.py (ver santuario/fonts/LEEME.md)"
+                        % (len(missing), "".join(missing)))
+    core, visible, _ = cjk_tiers()
+    by_file = dict((src.rsplit("/", 1)[-1], cps) for src, cps in faces)
+    core_cps = by_file.get(NOTO_CORE)
+    if core_cps is not None:
+        out = sorted(c for c in core if ord(c) not in core_cps)
+        if out:
+            warnings.append("la primera vista usa %s fuera del subset core; "
+                            "regenera con tools/fuentes_cjk.py" % "".join(out))
+        light = core_cps | by_file.get(NOTO_VISIBLE, set())
+        out = sorted(c for c in visible if ord(c) not in light)
+        if out:
+            warnings.append("en ES/EN se ve %s, que solo esta en el subset zh (ES/EN bajarian ~190 KB); "
+                            "regenera con tools/fuentes_cjk.py" % "".join(out))
+    return problems, warnings
 
 
 def read(rel, required_label=None):
@@ -155,6 +290,7 @@ def build():
         '<meta property="og:locale" content="es_MX">',
         '<meta name="twitter:card" content="summary_large_image">',
         '<meta name="theme-color" content="#120a0a">',
+        '<link rel="preload" href="__FONTS__/%s" as="font" type="font/woff2" crossorigin>' % NOTO_CORE,
         style_block("fonts/fonts.css", read("fonts/fonts.css") or ""),
         collect_css(),
         NOSCRIPT_CSS,
@@ -318,8 +454,17 @@ def main(argv):
         print("omitido (no existe aun):")
         for o in sorted(set(omitted)):
             print("  - " + o)
+    cjk_problems, cjk_warnings = check_cjk_fonts()
+    for w in cjk_warnings:
+        print("aviso: " + w)
+    if cjk_problems:
+        print("fuentes: %d problema(s)" % len(cjk_problems))
+        for p in cjk_problems:
+            print("  * " + p)
+        if not do_check:
+            return 1
     if do_check:
-        problems = check(acts, sprite)
+        problems = cjk_problems + check(acts, sprite)
         if problems:
             print("check: %d problema(s)" % len(problems))
             for p in problems:
